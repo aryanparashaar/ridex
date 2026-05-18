@@ -1,2 +1,1 @@
-# ridex
-A full-stack ride-hailing platform (Uber/Rapido clone)
+# RideX — Full Stack Ride Hailing Platform
