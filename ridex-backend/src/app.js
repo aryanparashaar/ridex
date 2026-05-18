@@ -1,47 +1,47 @@
 // src/app.js
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import cookieParser from 'cookie-parser';
+import authRoutes from './routes/auth/auth.routes.js';
 
-const express = require('express')
-const cors = require('cors')
-const helmet = require('helmet')
-const morgan = require('morgan')
-const cookieParser = require('cookie-parser')
-
-const app = express()
+const app = express();
 
 // --- Security & Utility Middleware ---
-app.use(helmet())        // adds security headers automatically
-app.use(morgan('dev'))   // logs: GET /api/health 200 3ms
+app.use(helmet());
+app.use(morgan('dev'));
 app.use(cors({
   origin: [
     'http://localhost:3000',  // user app
     'http://localhost:3001',  // driver app
     'http://localhost:3002',  // admin app
   ],
-  credentials: true   // allows cookies to be sent (needed for refresh tokens)
-}))
-app.use(express.json())           // parses incoming JSON body
-app.use(express.urlencoded({ extended: true })) // parses form data
-app.use(cookieParser())           // parses cookies from request headers
+  credentials: true,
+}));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
-// --- Health Check Route ---
-// This is the first route every production backend has
-// It tells you "yes, the server is alive"
+// --- Routes ---
+app.use('/api/auth', authRoutes);
+
+// --- Health Check ---
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     success: true,
     message: 'RideX API is running',
     environment: process.env.NODE_ENV,
-    timestamp: new Date().toISOString()
-  })
-})
+    timestamp: new Date().toISOString(),
+  });
+});
 
 // --- 404 Handler ---
-// If no route matched, send this
 app.use((req, res) => {
   res.status(404).json({
     success: false,
-    message: `Route ${req.originalUrl} not found`
-  })
-})
+    message: `Route ${req.originalUrl} not found`,
+  });
+});
 
-module.exports = app
+export default app;   // ← not module.exports
