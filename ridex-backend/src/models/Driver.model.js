@@ -38,10 +38,9 @@ const driverSchema = new mongoose.Schema(
 // 2dsphere index — required for geo queries (finding nearby drivers)
 driverSchema.index({ currentLocation: '2dsphere' });
 
-driverSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+driverSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 12);
-  next();
 });
 
 driverSchema.methods.comparePassword = async function (candidatePassword) {
